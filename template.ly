@@ -26,6 +26,7 @@ lyricsScale = #'(1 0.85)
 
 %{ set main and secondary voices; main staves are normal sized with thicker
    lines, secondary gets smaller staves with thinner lines %}
+soloRole = "secondary"
 sopranoRole = "secondary"
 altoRole = "main"
 tenorRole = "secondary"
@@ -77,23 +78,25 @@ breakMusic = { }
 %{ in most cases, you shouldn't need to touch anything below here %}
 \score {
   \new ChoirStaff \with {
-    \RemoveEmptyStaves
     midiInstrument = "electric piano 1"
   } <<
     \startBar
     \new Staff = "soprano" \with {
       instrumentName = "Soprano"
-      \staffOpts \sopranoRole
+      shortInstrumentName = "S"
+      \staffOpts \sopranoRole #staffScale
     } { \new Voice = "soprano" { \clef treble \timeScore \keyScore \sopranoMusic } }
-    \new Lyrics { \lyricsto "soprano" { \lyricOpts \sopranoRole \sopranoWords } }
+    \new Lyrics { \lyricsto "soprano" { \lyricOpts \sopranoRole \sopranoWords \lyricsScale } }
     \new Staff = "alto" \with {
       instrumentName = "Alto"
-      \staffOpts \altoRole
+      shortInstrumentName = "A"
+      \staffOpts \altoRole #staffScale
     } { \new Voice = "alto" { \clef treble \keyScore \altoMusic } }
-    \new Lyrics { \lyricsto "alto" { \lyricOpts \altoRole \altoWords } }
+    \new Lyrics { \lyricsto "alto" { \lyricOpts \altoRole \altoWords \lyricsScale } }
     \new Staff = "tenorbass" \with {
       instrumentName = "Tenor/Bass"
-      \staffOpts \tenorRole
+      shortInstrumentName = "T/B"
+      \staffOpts \tenorRole #staffScale
       \consists Merge_rests_engraver
     } { <<
       \new Voice = "tenor" { \clef bass \keyScore \voiceOne \tenorMusic }
@@ -101,19 +104,21 @@ breakMusic = { }
       \new NullVoice = "breaks" { \breakMusic }
       >>
     }
-    \new Lyrics \with { alignAboveContext = "tenorbass" } { \lyricsto "tenor" { \lyricOpts \tenorRole \tenorWords } }
-    \new Lyrics { \lyricsto "bass" { \lyricOpts \bassRole \bassWords } }
+    \new Lyrics \with { alignAboveContext = "tenorbass" } { \lyricsto "tenor" { \lyricOpts \tenorRole \tenorWords \lyricsScale } }
+    \new Lyrics { \lyricsto "bass" { \lyricOpts \bassRole \bassWords \lyricsScale } }
   >>
   \layout {
     \context { \Lyrics
       \override VerticalAxisGroup.staff-affinity = ##f
       \override VerticalAxisGroup.staff-staff-spacing = #'((basic-distance . 0)
-                                                           (minimum-distance . 2)
-                                                           (padding . 2)) }
+                                                           (minimum-distance . 1)
+                                                           (padding . 1)) }
     \context { \Staff
+      \RemoveEmptyStaves
+      \override VerticalAxisGroup.remove-first = ##t
       \override VerticalAxisGroup.staff-staff-spacing = #'((basic-distance . 0)
-                                                           (minimum-distance . 2)
-                                                           (padding . 2)) }
+                                                           (minimum-distance . 1)
+                                                           (padding . 1)) }
   }
   \midi { \midiTempo }
 }
